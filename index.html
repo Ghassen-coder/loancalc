@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>Loan Calculator</title>
+<meta name="claude:search" content="A free loan calculator that works in any country. Enter loan amount, interest rate and term to see the monthly payment, total interest and total cost. Choose from many currencies and four languages (English, French, Spanish, Arabic). Similar to a mortgage, car loan or personal loan calculator.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Free loan calculator for any country and currency. See your monthly payment, total interest and total cost in seconds.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#f4f6f9;--card:#ffffff;--ink:#14233b;--mute:#5d6b82;--line:#dde3ec;--acc:#0b6e4f;--acc2:#14233b;--bar2:#c9d2e0;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1626;--card:#16223a;--ink:#eef2f8;--mute:#9aa8c0;--line:#2a3857;--acc:#4ade9b;--acc2:#eef2f8;--bar2:#3a4a6b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1626;--card:#16223a;--ink:#eef2f8;--mute:#9aa8c0;--line:#2a3857;--acc:#4ade9b;--acc2:#eef2f8;--bar2:#3a4a6b;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Cairo",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.7}
+main{max-width:560px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.6rem;font-weight:800;margin:8px 0 4px}
+p.sub{color:var(--mute);margin:0 0 16px}
+.top{display:flex;gap:8px;margin-bottom:16px}
+select,input[type=number]{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+select{flex:1;min-width:0}
+input[type=number]{width:100%;margin-top:6px;background:var(--bg)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+label{display:flex;justify-content:space-between;gap:8px;font-weight:600;margin-top:14px}
+label.f{margin-top:0}
+label span{color:var(--acc);font-weight:800}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.big{font-size:2.3rem;font-weight:800;color:var(--acc);line-height:1.3;overflow-wrap:anywhere}
+.row{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.row b{font-weight:800}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:14px 0 6px;background:var(--bar2)}
+.bar i{display:block;background:var(--acc2);height:100%}
+.leg{display:flex;justify-content:space-between;font-size:.85rem;color:var(--mute);margin-bottom:6px}
+.ad{border:1px dashed var(--line);border-radius:12px;padding:18px;text-align:center;color:var(--mute);font-size:.9rem;margin-bottom:16px}
+h2{font-size:1.1rem;font-weight:800;margin:0 0 6px}
+section p{margin:0 0 8px;color:var(--mute)}
+[hidden]{display:none!important}
+.buy{display:block;text-align:center;background:var(--acc);color:var(--bg);font-weight:800;padding:14px;border-radius:12px;text-decoration:none;margin-bottom:16px}
+footer{color:var(--mute);font-size:.8rem;text-align:center}
+</style>
+</head>
+<body>
+<main>
+<h1 id="t_title"></h1>
+<p class="sub" id="t_sub"></p>
+
+<div class="top">
+<select id="cur" aria-label="Currency">
+<option>USD</option><option>EUR</option><option>GBP</option><option>CAD</option><option>AUD</option><option>CHF</option><option>JPY</option><option>INR</option><option>BRL</option><option>MXN</option><option>TRY</option><option>AED</option><option>SAR</option><option>EGP</option><option>MAD</option><option>DZD</option><option>TND</option><option>NGN</option><option>ZAR</option>
+</select>
+<select id="lang" aria-label="Language">
+<option value="en">English</option><option value="fr">Français</option><option value="es">Español</option><option value="ar">العربية</option>
+</select>
+</div>
+
+<div class="card">
+<label class="f" for="amtR"><b id="t_amt"></b><span id="amtV"></span></label>
+<input type="range" id="amtR" min="1000" max="1000000" step="1000" value="50000">
+<label for="rateR"><b id="t_rate"></b><span id="rateV"></span></label>
+<input type="range" id="rateR" min="0.5" max="25" step="0.25" value="7">
+<label for="yrsR"><b id="t_yrs"></b><span id="yrsV"></span></label>
+<input type="range" id="yrsR" min="1" max="30" step="1" value="5">
+<label for="amt"><b id="t_exact"></b></label>
+<input type="number" id="amt" inputmode="decimal" min="0" value="50000">
+</div>
+
+<div class="card" aria-live="polite">
+<div id="t_pay"></div>
+<div class="big" id="pay"></div>
+<div class="bar"><i id="barP"></i></div>
+<div class="leg"><span id="t_pr"></span><span id="t_in"></span></div>
+<div class="row"><span id="t_ti"></span><b id="int"></b></div>
+<div class="row"><span id="t_tc"></span><b id="tot"></b></div>
+<div class="row"><span id="t_np"></span><b id="cnt"></b></div>
+</div>
+
+<a class="buy" id="buy" hidden target="_blank" rel="noopener"></a>
+<section class="card"><h2 id="t_h"></h2><p id="t_p1"></p><p id="t_p2"></p></section>
+<div class="ad" id="t_ad"></div>
+<footer id="t_note"></footer>
+</main>
+<script>
+(function(){
+var D={
+en:{title:"Loan Calculator",sub:"See your monthly payment and total interest before you borrow.",amt:"Loan amount",rate:"Annual interest rate",yrs:"Term",exact:"Type an exact amount",pay:"Monthly payment",pr:"Principal",inn:"Interest",ti:"Total interest",tc:"Total cost",np:"Number of payments",ad:"Ad space",note:"Estimates only. Your lender’s offer may differ.",y1:"year",yn:"years",buy:"Get the full payoff planner (Excel)",h:"How is a loan payment calculated?",p1:"Each month you pay back part of the amount borrowed plus interest. The payment stays the same, but early payments are mostly interest and later ones are mostly principal.",p2:"A longer term lowers the monthly payment but increases the total interest you pay. A shorter term does the opposite. Try different terms above to compare."},
+fr:{title:"Calculateur de prêt",sub:"Découvrez votre mensualité et le total des intérêts avant d’emprunter.",amt:"Montant du prêt",rate:"Taux d’intérêt annuel",yrs:"Durée",exact:"Saisir un montant exact",pay:"Mensualité",pr:"Capital",inn:"Intérêts",ti:"Total des intérêts",tc:"Coût total",np:"Nombre de mensualités",ad:"Espace publicitaire",note:"Estimations uniquement. L’offre de votre banque peut différer.",y1:"an",yn:"ans",buy:"Obtenir le planificateur complet (Excel)",h:"Comment calcule-t-on une mensualité ?",p1:"Chaque mois, vous remboursez une partie du capital emprunté plus les intérêts. La mensualité reste fixe, mais au début elle contient surtout des intérêts, puis surtout du capital.",p2:"Une durée plus longue réduit la mensualité mais augmente le total des intérêts. Une durée plus courte fait l’inverse. Essayez plusieurs durées ci-dessus."},
+es:{title:"Calculadora de préstamos",sub:"Conoce tu cuota mensual y el total de intereses antes de pedir un préstamo.",amt:"Importe del préstamo",rate:"Tasa de interés anual",yrs:"Plazo",exact:"Escribe un importe exacto",pay:"Cuota mensual",pr:"Capital",inn:"Intereses",ti:"Total de intereses",tc:"Costo total",np:"Número de cuotas",ad:"Espacio publicitario",note:"Solo estimaciones. La oferta de tu entidad puede variar.",y1:"año",yn:"años",buy:"Obtener el planificador completo (Excel)",h:"¿Cómo se calcula la cuota de un préstamo?",p1:"Cada mes pagas una parte del capital prestado más los intereses. La cuota es fija, pero al principio contiene sobre todo intereses y después sobre todo capital.",p2:"Un plazo más largo baja la cuota mensual pero aumenta el total de intereses. Un plazo más corto hace lo contrario. Prueba varios plazos arriba."},
+ar:{title:"حاسبة القروض",sub:"اعرف القسط الشهري ومجموع الفوائد قبل ما تقترض.",amt:"مبلغ القرض",rate:"نسبة الفائدة السنوية",yrs:"المدة",exact:"اكتب مبلغًا محددًا",pay:"القسط الشهري",pr:"أصل القرض",inn:"الفوائد",ti:"مجموع الفوائد",tc:"التكلفة الكلية",np:"عدد الأقساط",ad:"مساحة إعلانية",note:"أرقام تقريبية، وعرض الجهة المقرضة قد يختلف.",y1:"سنة",yn:"سنوات",buy:"حمّل الجدول الكامل (Excel)",h:"كيف يُحسب قسط القرض؟",p1:"كل شهر تسدد جزءًا من المبلغ المقترض مع الفائدة. القسط ثابت، لكن في البداية يكون أغلبه فوائد وفي النهاية أغلبه من أصل القرض.",p2:"المدة الأطول تنقص القسط الشهري لكنها تزيد مجموع الفوائد، والمدة الأقصر العكس. جرّب مدد مختلفة فوق."}
+};
+var $=function(i){return document.getElementById(i)};
+var BUY_URL="";
+var L=(navigator.language||"en").slice(0,2);if(!D[L])L="en";
+$('lang').value=L;
+try{var c=Intl.NumberFormat(navigator.language,{style:"currency",currency:"USD"}).resolvedOptions();}catch(e){}
+function money(n){
+var cur=$('cur').value;
+try{return new Intl.NumberFormat(L==="ar"?"ar-u-nu-latn":L,{style:"currency",currency:cur,maximumFractionDigits:0}).format(n)}
+catch(e){return Math.round(n)+" "+cur}
+}
+function txt(){
+var d=D[L];
+document.documentElement.lang=L;
+document.documentElement.dir=L==="ar"?"rtl":"ltr";
+document.title=d.title;
+var m={t_title:d.title,t_sub:d.sub,t_amt:d.amt,t_rate:d.rate,t_yrs:d.yrs,t_exact:d.exact,t_pay:d.pay,t_pr:d.pr,t_in:d.inn,t_ti:d.ti,t_tc:d.tc,t_np:d.np,t_ad:d.ad,t_note:d.note,t_h:d.h,t_p1:d.p1,t_p2:d.p2};
+for(var k in m)$(k).textContent=m[k];
+var b=$('buy');b.textContent=d.buy;if(BUY_URL){b.href=BUY_URL;b.hidden=false}else{b.hidden=true}
+}
+function calc(){
+var d=D[L];
+var P=Math.max(0,parseFloat($('amt').value)||0);
+var rate=parseFloat($('rateR').value);
+var yrs=parseInt($('yrsR').value,10);
+var n=yrs*12,r=rate/1200;
+var m=r===0?P/n:P*r/(1-Math.pow(1+r,-n));
+var tot=m*n,int=tot-P;
+$('amtV').textContent=money(P);
+$('rateV').textContent=rate+"%";
+$('yrsV').textContent=yrs+" "+(yrs===1?d.y1:d.yn);
+$('pay').textContent=money(m);
+$('int').textContent=money(int);
+$('tot').textContent=money(tot);
+$('cnt').textContent=n;
+$('barP').style.width=(tot>0?P/tot*100:0)+"%";
+}
+function all(){txt();calc()}
+$('amtR').addEventListener('input',function(){$('amt').value=this.value;calc()});
+$('amt').addEventListener('input',function(){var v=parseFloat(this.value)||0;$('amtR').value=Math.min(1000000,Math.max(1000,v));calc()});
+$('rateR').addEventListener('input',calc);
+$('yrsR').addEventListener('input',calc);
+$('cur').addEventListener('change',calc);
+$('lang').addEventListener('change',function(){L=this.value;all()});
+try{var reg=(navigator.language||"").split("-")[1];var map={US:"USD",GB:"GBP",CA:"CAD",AU:"AUD",CH:"CHF",JP:"JPY",IN:"INR",BR:"BRL",MX:"MXN",TR:"TRY",AE:"AED",SA:"SAR",EG:"EGP",MA:"MAD",DZ:"DZD",TN:"TND",NG:"NGN",ZA:"ZAR",FR:"EUR",DE:"EUR",ES:"EUR",IT:"EUR"};if(reg&&map[reg])$('cur').value=map[reg];}catch(e){}
+all();
+})();
+</script>
+</body>
+</html>
